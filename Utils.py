@@ -11,10 +11,11 @@ import os, sys, time,torch,torchvision,pickle,trimesh,itertools,datetime,imageio
 import torch.nn.functional as F
 import torch.nn as nn
 from functools import partial
-import pandas as pd
 import open3d as o3d
 import cv2
 import numpy as np
+import math
+
 # from transformations import *
 code_dir = os.path.dirname(os.path.realpath(__file__))
 sys.path.append(code_dir)
@@ -90,8 +91,22 @@ def get_resize_keep_aspect_ratio(H, W, divider=16, max_H=1232, max_W=1232):
   assert max_H%divider==0
   assert max_W%divider==0
 
-  def round_by_divider(x):
-    return int(np.ceil(x/divider)*divider)
+  def round_by_divider(x, divider=32):
+    # Handle torch tensors / SymInts / numpy scalars
+    if isinstance(x, torch.Tensor):
+        # expect scalar-like tensor for H/W
+        if x.numel() == 1:
+            x = x.item()
+        else:
+            raise ValueError(f"Expected scalar for H/W, got tensor with shape {tuple(x.shape)}")
+    # Some torch SymInt-like objects can still be converted with int()
+    try:
+        x = float(x)
+    except TypeError:
+        # Last resort: go through numpy
+        x = float(np.array(x))
+
+    return int(math.ceil(x / divider) * divider)
 
   H_resize = round_by_divider(H)   #!NOTE KITTI width=1242
   W_resize = round_by_divider(W)

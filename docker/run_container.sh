@@ -2,7 +2,7 @@ docker rm -f foundation_stereo
 DIR=$(pwd)/../
 xhost +local:docker
 docker run --gpus all \
-    --env NVIDIA_DISABLE_REQUIRE=1 \
+    --runtime nvidia \
     -it \
     --network=host \
     --name foundation_stereo  \
@@ -12,6 +12,7 @@ docker run --gpus all \
     -v /home:/home \
     -v /mnt:/mnt \
     -v /tmp/.X11-unix:/tmp/.X11-unix \
+    -v /var/tmp:/var/tmp \
     -v /tmp:/tmp  \
     --ipc=host \
     -e DISPLAY=${DISPLAY} \
